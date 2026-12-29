@@ -58,27 +58,33 @@ export function foundry_format(input: string) {
 }
 
 function cleanupFoundryStorageForDiffing(layout: FoundryStorage) {
-  const cleanTypes = { ...layout.types };
-  for (const key of Object.keys(cleanTypes)) {
-    if (cleanTypes[key].members)
-      cleanTypes[key].members = cleanTypes[key].members.map((member) => ({
+  const resolveType = (id: string, parents: string[] = []): unknown => {
+    const type = layout.types[id];
+    // structs can reference themselves through mappings and dynamic arrays
+    if (parents.includes(id)) return type.label;
+    const resolveChild = (childId?: string) =>
+      childId && resolveType(childId, [...parents, id]);
+    return {
+      ...type,
+      key: resolveChild(type.key),
+      value: resolveChild(type.value),
+      base: resolveChild(type.base),
+      members: type.members?.map((member) => ({
         label: member.label,
         contract: member.contract.split(":")[1],
         offset: member.offset,
         slot: member.slot,
-        type: member.type,
-      })) as any;
-    if (cleanTypes[key].value)
-      cleanTypes[key].value = cleanTypes[cleanTypes[key].value] as any;
-  }
-  const cleanStorage = layout.storage.map((storage) => ({
+        type: resolveChild(member.type),
+      })),
+    };
+  };
+  return layout.storage.map((storage) => ({
     label: storage.label,
     slot: storage.slot,
     offset: storage.offset,
-    type: cleanTypes[storage.type],
+    type: resolveType(storage.type),
     contract: storage.contract.split(":")[1],
   }));
-  return cleanStorage;
 }
 
 export function diffFoundryStorageLayout(
