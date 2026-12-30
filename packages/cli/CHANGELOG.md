@@ -1,5 +1,12 @@
 # @aave-dao/cli
 
+## 0.2.13
+
+### Patch Changes
+
+- Updated dependencies [c312230]
+  - @aave-dao/toolbox@0.10.1
+
 ## 0.2.12
 
 ### Patch Changes
