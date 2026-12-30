@@ -1,5 +1,11 @@
 # @aave-dao/toolbox
 
+## 0.10.1
+
+### Patch Changes
+
+- c312230: fix: `diffFoundryStorageLayout` resolves struct members, array bases and mapping keys, so changes inside nested structs show up and build-specific type ids no longer do.
+
 ## 0.10.0
 
 ### Minor Changes
