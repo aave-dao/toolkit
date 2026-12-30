@@ -112,4 +112,89 @@ describe("ecosystem:foundry", () => {
     );
     expect(diff).toMatch(/^\+.*"offset": 15/m);
   });
+
+  it("diffFoundryStorageLayout should show the full layout of an added variable", () => {
+    const diff = diffFoundryStorageLayout(
+      { storage: [], types: {} },
+      getLayout(CONFIG),
+    );
+    const added = diff
+      .split("\n")
+      .filter((line) => line.startsWith("+") && !line.startsWith("+++"))
+      .map((line) => line.slice(1))
+      .join("\n");
+    const config = {
+      encoding: "inplace",
+      label: "struct Config",
+      numberOfBytes: 32,
+      members: [
+        {
+          label: "requiredConfirmation",
+          contract: "Test",
+          offset: 0,
+          slot: 0,
+          type: { encoding: "inplace", label: "uint8", numberOfBytes: 1 },
+        },
+        {
+          label: "validityTimestamp",
+          contract: "Test",
+          offset: 1,
+          slot: 0,
+          type: { encoding: "inplace", label: "uint120", numberOfBytes: 15 },
+        },
+      ],
+    };
+    expect(JSON.parse(added)).toEqual([
+      {
+        label: "_states",
+        slot: 0,
+        offset: 0,
+        type: {
+          encoding: "mapping",
+          label: "mapping(enum Kind => struct State)",
+          numberOfBytes: 32,
+          key: { encoding: "inplace", label: "enum Kind", numberOfBytes: 1 },
+          value: {
+            encoding: "inplace",
+            label: "struct State",
+            numberOfBytes: 128,
+            members: [
+              {
+                label: "config",
+                contract: "Test",
+                offset: 0,
+                slot: 0,
+                type: config,
+              },
+              {
+                label: "history",
+                contract: "Test",
+                offset: 0,
+                slot: 1,
+                type: {
+                  encoding: "inplace",
+                  label: "struct Config[2]",
+                  numberOfBytes: 64,
+                  base: config,
+                },
+              },
+              {
+                label: "children",
+                contract: "Test",
+                offset: 0,
+                slot: 3,
+                type: {
+                  encoding: "dynamic_array",
+                  label: "struct State[]",
+                  numberOfBytes: 32,
+                  base: "struct State",
+                },
+              },
+            ],
+          },
+        },
+        contract: "Test",
+      },
+    ]);
+  });
 });
